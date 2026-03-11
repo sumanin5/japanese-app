@@ -1,7 +1,7 @@
 import React from "react";
 import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { KanaChart } from "../components/KanaChart";
+import { KanaChart } from "../../components/KanaChart";
 
 export default function Index() {
   return (

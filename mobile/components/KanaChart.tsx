@@ -1,40 +1,96 @@
 import React, { useState } from "react";
 import { Text, View, Modal, Pressable } from "react-native";
 import Animated, { ZoomIn, ZoomOut, FadeIn, FadeOut } from "react-native-reanimated";
-import { KANA_DATA } from "../constants/data";
+import { KANA_DATA, DAKUON_DATA, HANDAKUON_DATA, YOUON_DATA, KanaRow } from "../constants/data";
 import { getExamples } from "../constants/dictionary";
 import { Button } from "./ui/button";
 import { KanaCard } from "./KanaCard";
 
-export function KanaChart() {
+type ChartTab = 'seion' | 'dakuon' | 'youon';
+
+export function KanaChart({ compact = false }: { compact?: boolean }) {
   // 状态变量控制各个音节标识的可见性
   const [showHiragana, setShowHiragana] = useState(true);
   const [showKatakana, setShowKatakana] = useState(true);
   const [showRomaji, setShowRomaji] = useState(true);
+  const [chartTab, setChartTab] = useState<ChartTab>('seion');
 
   // 记录当前点击想要查看详情的卡片对象
   const [selectedKana, setSelectedKana] = useState<{ h: string; k: string; r: string } | null>(null);
 
+  const gap = compact ? 2 : 4;
+
+  // 根据选项卡获取当前要渲染的表格数据以及标题
+  const getChartConfig = (): { data: KanaRow[]; title: string; subtitle: string } => {
+    switch (chartTab) {
+      case 'dakuon':
+        return {
+          data: [...DAKUON_DATA, ...HANDAKUON_DATA],
+          title: '浊音 · 半浊音',
+          subtitle: 'Dakuon & Handakuon',
+        };
+      case 'youon':
+        return { data: YOUON_DATA, title: '拗音', subtitle: 'Yōon' };
+      default:
+        return { data: KANA_DATA, title: '五十音图', subtitle: 'Hiragana & Katakana' };
+    }
+  };
+
+  const { data: currentData, title, subtitle } = getChartConfig();
+
+  // 抽取表格渲染逻辑，避免重复
+  const renderTable = (data: KanaRow[]) => (
+    <View style={{ gap }}>
+      {data.map((row, rowIndex) => (
+        <View
+          key={`row-${chartTab}-${rowIndex}`}
+          style={{ flexDirection: "row", justifyContent: "space-between", gap }}
+        >
+          {row.map((item, colIndex) => {
+            if (!item) {
+              return <View key={`empty-${rowIndex}-${colIndex}`} style={{ flex: 1 }} />;
+            }
+            return (
+              <KanaCard
+                key={`kana-${chartTab}-${rowIndex}-${colIndex}`}
+                item={item}
+                showHiragana={showHiragana}
+                showKatakana={showKatakana}
+                showRomaji={showRomaji}
+                compact={compact}
+                onPress={setSelectedKana}
+              />
+            );
+          })}
+        </View>
+      ))}
+    </View>
+  );
+
   return (
     <View>
-      {/* 顶部标题栏 */}
-      <View style={{ marginBottom: 12, alignItems: "center" }}>
-        <Text style={{ fontSize: 28, fontWeight: "bold", color: "#1f2937" }}>
-          五十音图
-        </Text>
-        <Text style={{ fontSize: 14, color: "#6b7280", marginTop: 4 }}>
-          Hiragana & Katakana
-        </Text>
+      {/* 顶部标题栏：紧凑模式下隐藏标题，只保留开关 */}
+      <View style={{ marginBottom: compact ? 6 : 12, alignItems: "center" }}>
+        {!compact && (
+          <>
+            <Text style={{ fontSize: 28, fontWeight: "bold", color: "#1f2937" }}>
+              {title}
+            </Text>
+            <Text style={{ fontSize: 14, color: "#6b7280", marginTop: 4 }}>
+              {subtitle}
+            </Text>
+          </>
+        )}
 
-        {/* 基于 rnr 的开关控制视图 */}
-        <View
-          style={{
-            flexDirection: "row",
-            gap: 8,
-            marginTop: 8,
-            justifyContent: "center",
-          }}
-        >
+        {/* 清音/浊音/拗音 选项卡 */}
+        <View style={{ flexDirection: "row", gap: compact ? 4 : 8, marginTop: compact ? 0 : 8, justifyContent: "center" }}>
+          <Button size="sm" label="清音" variant={chartTab === 'seion' ? 'default' : 'outline'} onPress={() => setChartTab('seion')} />
+          <Button size="sm" label="浊音" variant={chartTab === 'dakuon' ? 'default' : 'outline'} onPress={() => setChartTab('dakuon')} />
+          <Button size="sm" label="拗音" variant={chartTab === 'youon' ? 'default' : 'outline'} onPress={() => setChartTab('youon')} />
+        </View>
+
+        {/* 平/片/罗马音 显隐开关 */}
+        <View style={{ flexDirection: "row", gap: compact ? 4 : 8, marginTop: compact ? 4 : 8, justifyContent: "center" }}>
           <Button
             size="sm"
             label="平假名"
@@ -56,44 +112,8 @@ export function KanaChart() {
         </View>
       </View>
 
-      {/* 五十音表格 */}
-      <View style={{ gap: 4 }}>
-        {KANA_DATA.map((row, rowIndex) => (
-          // 渲染每一行 (横向分布)
-          <View
-            key={`row-${rowIndex}`}
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              gap: 4,
-            }}
-          >
-            {row.map((item, colIndex) => {
-              // 如果为空（如 yi, ye），则渲染透明的占位框以保持整齐的网格布局
-              if (!item) {
-                return (
-                  <View
-                    key={`empty-${rowIndex}-${colIndex}`}
-                    style={{ flex: 1 }}
-                  />
-                );
-              }
-
-              // 使用新的带有超强动画物理引擎的卡片组件
-              return (
-                <KanaCard
-                  key={`kana-${rowIndex}-${colIndex}`}
-                  item={item}
-                  showHiragana={showHiragana}
-                  showKatakana={showKatakana}
-                  showRomaji={showRomaji}
-                  onPress={setSelectedKana} // 将卡片数据通过点击气泡向上回传给弹窗
-                />
-              );
-            })}
-          </View>
-        ))}
-      </View>
+      {/* 音表渲染区域 */}
+      {renderTable(currentData)}
 
       {/* 居中悬浮记忆弹出卡片 (Modal) */}
       <Modal 

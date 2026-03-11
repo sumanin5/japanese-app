@@ -31,6 +31,13 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="typing"
+        options={{
+          title: '打字道场',
+          tabBarIcon: ({ color }) => <FontAwesome5 name="keyboard" size={20} color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: '我的进度',
