@@ -1,0 +1,43 @@
+# 依赖目录
+node_modules/
+
+# Expo / React Native
+.expo/
+dist/
+build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
+android/
+ios/
+
+# 环境变量（敏感信息）
+.env
+.env.local
+.env.*.local
+.dev.vars
+
+# Cloudflare Workers
+.wrangler/
+worker-configuration.d.ts
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+bun-debug.log*
