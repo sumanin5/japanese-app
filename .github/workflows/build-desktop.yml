@@ -1,0 +1,65 @@
+name: 构建 Windows 桌面应用
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "desktop/**"
+      - "mobile/**"
+      - ".github/workflows/build-desktop.yml"
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: 配置 Rust 稳定版工具链
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: 缓存 Rust 构建产物
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./desktop/src-tauri -> target"
+
+      # 1. 安装 mobile 依赖（Expo 导出 Web 所需）
+      - name: 安装 mobile 依赖
+        working-directory: mobile
+        run: bun install
+
+      # 2. 安装 desktop 依赖（Tauri CLI 等）
+      - name: 安装 desktop 依赖
+        working-directory: desktop
+        run: bun install
+
+      # 3. 生成多格式图标（从 icons/icon.png 生成 .ico 等标准格式）
+      - name: 生成 Tauri 图标
+        working-directory: desktop
+        run: bunx tauri icon src-tauri/icons/icon.png
+
+      # 4. 构建：自动触发 beforeBuildCommand（expo export --platform web）再打包 Tauri
+      - name: 构建 Tauri 桌面应用 (Windows)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktop
+          tauriScript: bunx tauri
+
+      # 5. 上传构建产物（MSI 安装包 + NSIS 可执行程序）
+      - name: 上传 Windows 构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: kana-dojo-windows-${{ github.run_number }}
+          path: |
+            desktop/src-tauri/target/release/bundle/msi/*.msi
+            desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 30
