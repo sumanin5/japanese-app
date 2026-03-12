@@ -57,5 +57,26 @@ feat(admin): 重构文章管理界面逻辑
 - **前端与移动端 (App)**：使用 **React Native (Expo)**。
   - **样式与布局**：明确使用 **NativeWind** (将其类比为 Tailwind CSS 的 React Native 版本)。它通过编译时提取，既能保持使用 Tailwind 原子化类名的开发爽感，又能输出原生的高性能 StyleSheet 样式。
   - **UI 组件库**：使用 **React Native Reusables (RNR)**（即 shadcn/ui 的 React Native 移植版，文档地址：https://rnr-docs.vercel.app）。所有通用 UI 组件（Button、Card、Dialog、Switch、Tabs 等）**必须优先使用 RNR 提供的组件**，位于 `components/ui/` 目录。禁止为已有的 RNR 组件重复手写实现。如需新增 RNR 组件，通过官方 CLI 添加：`bunx --bun react-native-reusables@latest add <component>`。
+- **桌面端 (Desktop)**：使用 **Tauri v2**，以 Rust 为 native shell，加载 Expo Web 静态输出（`mobile/dist/`）作为前端。
+  - **分工原则**：Rust 层（`desktop/src-tauri/`）只负责窗口管理和系统权限；UI/业务逻辑 100% 复用 mobile 端代码，通过 `expo export --platform web` 产出静态 HTML。
+  - **平台限制**：WSL2 环境只能构建 Linux AppImage/deb 包；Windows `.exe` 需在 Windows 本机或 GitHub Actions (windows-latest runner) 上编译。
+  - **系统依赖（Linux/WSL2 编译前必装）**：
+    ```bash
+    sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev file
+    ```
+  - **开发命令**（在 `desktop/` 目录）：
+    - `bun run dev` — 联调模式，连接 Expo web dev server（需先在 mobile/ 启动 `bunx expo --web`）
+    - `bun run build` — 生产构建，先执行 `bun run web:export` 再打包
 - **后端与 Agent 编排层**：使用极简框架 **Hono**。
   - **部署与环境**：部署至 **Cloudflare Workers**（Serverless 边缘计算平台）。告别传统云服务器带宽和运维瓶颈，原生、极速地处理大模型 API 的流式输出 (Streaming)。
+
+## 7. 项目结构
+
+```
+japanese-app/
+├── mobile/          # React Native (Expo) 移动端 + Expo Web 输出源
+│   └── dist/        # expo export --platform web 的静态产物（Tauri frontendDist）
+├── desktop/         # Tauri v2 桌面端
+│   └── src-tauri/   # Rust 壳（窗口、权限、系统调用）
+└── backend-api/     # Hono + Cloudflare Workers 后端
+```

@@ -51,7 +51,9 @@ feat(admin): 重构文章管理界面逻辑
 |------|------|------|
 | 包管理/运行时 | **Bun** | 禁止混用 npm/yarn/pnpm |
 | 移动端 | **React Native (Expo)** | 使用 Expo Router 文件路由 |
-| 样式 | **NativeWind** | Tailwind CSS 的 RN 版本，原子化类名 |
+| 桌面端 | **Tauri v2** | Rust 壳 + Expo Web 输出，替代 Electron；WSL2 产出 Linux 包，Windows .exe 需在 Windows 环境或 CI 构建 |
+| 样式/布局 | **NativeWind** | Tailwind CSS 的 RN 版本，用于间距、颜色等原子化类名 |
+| UI 组件库 | **React Native Reusables (RNR)** | shadcn/ui 的 RN 移植版，文档：https://rnr-docs.vercel.app；**优先使用** `components/ui/` 下的 RNR 组件，禁止为已有 RNR 组件重写原生实现；新增组件：`bunx --bun react-native-reusables@latest add <component>` |
 | 后端框架 | **Hono** | 极简、高性能 |
 | 部署环境 | **Cloudflare Workers** | Serverless 边缘计算，支持大模型流式输出 |
 | 语言 | **TypeScript** | 前后端统一 |
@@ -61,5 +63,6 @@ feat(admin): 重构文章管理界面逻辑
 ```
 japanese-app/
 ├── mobile/          # React Native (Expo) 移动端
+├── desktop/         # Tauri v2 桌面端（包裹 Expo Web 输出）
 └── backend-api/     # Hono + Cloudflare Workers 后端
 ```
