@@ -141,7 +141,7 @@ export default function TypingScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#f3f4f6' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#f0f9ff' }}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView
           scrollEnabled={!(phase === 'playing' && isChartVisible)}
@@ -157,8 +157,8 @@ export default function TypingScreen() {
           {/* ===== 设置页 ===== */}
           {phase === 'setup' && (
             <View style={{ backgroundColor: 'white', padding: 24, borderRadius: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 10, elevation: 2 }}>
-              <FontAwesome5 name="keyboard" size={32} color="#1f2937" style={{ marginBottom: 16, alignSelf: 'center' }} />
-              <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1f2937', textAlign: 'center', marginBottom: 24 }}>
+              <FontAwesome5 name="keyboard" size={32} color="#0ea5e9" style={{ marginBottom: 16, alignSelf: 'center' }} />
+              <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0c4a6e', textAlign: 'center', marginBottom: 24 }}>
                 打字道场
               </Text>
               <Text style={{ fontSize: 14, color: '#6b7280', textAlign: 'center', marginBottom: 24 }}>
@@ -166,7 +166,7 @@ export default function TypingScreen() {
               </Text>
 
               {/* 模式选择 */}
-              <Text style={{ fontSize: 16, fontWeight: '600', color: '#4b5563', marginBottom: 12 }}>练习模式</Text>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: '#0369a1', marginBottom: 12 }}>练习模式</Text>
               <View style={{ gap: 8, marginBottom: 32 }}>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   <View style={{ flex: 1 }}><OptionButton active={mode === 'hiragana_sentence'} label="平假名句子" onPress={() => setMode('hiragana_sentence')} /></View>
@@ -232,7 +232,7 @@ export default function TypingScreen() {
                   <Text style={{
                     fontSize: currentItem.display.length > 10 ? 28 : currentItem.display.length > 5 ? 42 : 64,
                     fontWeight: 'bold',
-                    color: '#111827',
+                    color: '#0c4a6e',
                     marginBottom: showHint ? 8 : 24,
                     textAlign: 'center',
                     letterSpacing: 4,
@@ -293,7 +293,7 @@ export default function TypingScreen() {
                       disabled={feedback !== 'none'}
                       style={{
                         width: '100%',
-                        backgroundColor: feedback === 'correct' ? '#10b981' : '#1f2937',
+                        backgroundColor: feedback === 'correct' ? '#10b981' : '#0ea5e9',
                       }}
                     />
                   )}

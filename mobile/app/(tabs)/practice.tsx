@@ -124,7 +124,7 @@ export default function PracticeScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#f3f4f6' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#f0f9ff' }}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
@@ -143,13 +143,13 @@ export default function PracticeScreen() {
 
           {phase === 'setup' && (
             <View style={{ backgroundColor: 'white', padding: 24, borderRadius: 24, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 10, elevation: 2 }}>
-              <FontAwesome5 name="swords" size={32} color="#1f2937" style={{ marginBottom: 16, alignSelf: 'center' }} />
-              <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1f2937', textAlign: 'center', marginBottom: 24 }}>
+              <FontAwesome5 name="swords" size={32} color="#0ea5e9" style={{ marginBottom: 16, alignSelf: 'center' }} />
+              <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0c4a6e', textAlign: 'center', marginBottom: 24 }}>
                 设置你的记忆测验
               </Text>
 
               {/* 模式选择 */}
-              <Text style={{ fontSize: 16, fontWeight: '600', color: '#4b5563', marginBottom: 12 }}>测验假名种类</Text>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: '#0369a1', marginBottom: 12 }}>测验假名种类</Text>
               <View style={{ flexDirection: 'row', gap: 8, marginBottom: 24 }}>
                 <View style={{ flex: 1 }}><OptionButton active={mode === 'hiragana'} label="平假名" onPress={() => setMode('hiragana')} /></View>
                 <View style={{ flex: 1 }}><OptionButton active={mode === 'katakana'} label="片假名" onPress={() => setMode('katakana')} /></View>
@@ -157,7 +157,7 @@ export default function PracticeScreen() {
               </View>
 
               {/* 数量选择 */}
-              <Text style={{ fontSize: 16, fontWeight: '600', color: '#4b5563', marginBottom: 12 }}>题目数量</Text>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: '#0369a1', marginBottom: 12 }}>题目数量</Text>
               <View style={{ flexDirection: 'row', gap: 8, marginBottom: 32 }}>
                 <View style={{ flex: 1 }}><OptionButton active={count === 10} label="10题" onPress={() => setCount(10)} /></View>
                 <View style={{ flex: 1 }}><OptionButton active={count === 20} label="20题" onPress={() => setCount(20)} /></View>
@@ -203,7 +203,7 @@ export default function PracticeScreen() {
                 </View>
 
                 <View style={{ backgroundColor: 'white', padding: 24, borderRadius: 24, alignItems: 'center', shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 10, elevation: 2 }}>
-                  <Text style={{ fontSize: 96, fontWeight: 'bold', color: '#111827', marginBottom: showRomajiHint ? 8 : 24 }}>
+                  <Text style={{ fontSize: 96, fontWeight: 'bold', color: '#0c4a6e', marginBottom: showRomajiHint ? 8 : 24 }}>
                     {questions[currentIndex].displayType === 'h' ? questions[currentIndex].node.h : questions[currentIndex].node.k}
                   </Text>
 
@@ -258,7 +258,7 @@ export default function PracticeScreen() {
                     disabled={feedback !== 'none'}
                     style={{
                       width: '100%',
-                      backgroundColor: feedback === 'correct' ? '#10b981' : '#1f2937'
+                      backgroundColor: feedback === 'correct' ? '#10b981' : '#0ea5e9'
                     }}
                   />
                 )}

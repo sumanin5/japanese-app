@@ -73,7 +73,7 @@ export function KanaChart({ compact = false }: { compact?: boolean }) {
       <View style={{ marginBottom: compact ? 6 : 12, alignItems: "center" }}>
         {!compact && (
           <>
-            <Text style={{ fontSize: 28, fontWeight: "bold", color: "#1f2937" }}>
+            <Text style={{ fontSize: 28, fontWeight: "bold", color: "#0c4a6e" }}>
               {title}
             </Text>
             <Text style={{ fontSize: 14, color: "#6b7280", marginTop: 4 }}>
@@ -150,21 +150,21 @@ export function KanaChart({ compact = false }: { compact?: boolean }) {
               }}
             >
               {/* 卡片顶部巨大字母展示 */}
-              <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginBottom: 24, paddingBottom: 16, borderBottomWidth: 1, borderColor: '#e5e7eb' }}>
-                <Text style={{ fontSize: 48, fontWeight: 'bold', color: '#111827' }}>{selectedKana.h}</Text>
-                <Text style={{ fontSize: 32, fontWeight: '500', color: '#6b7280', marginBottom: 6 }}>{selectedKana.k}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginBottom: 24, paddingBottom: 16, borderBottomWidth: 1, borderColor: '#e0f2fe' }}>
+                <Text style={{ fontSize: 48, fontWeight: 'bold', color: '#0c4a6e' }}>{selectedKana.h}</Text>
+                <Text style={{ fontSize: 32, fontWeight: '500', color: '#0ea5e9', marginBottom: 6 }}>{selectedKana.k}</Text>
                 <Text style={{ fontSize: 24, color: '#9ca3af', marginBottom: 8, marginLeft: 'auto' }}>{selectedKana.r}</Text>
               </View>
 
-              <Text style={{ fontSize: 16, fontWeight: '600', color: '#374151', marginBottom: 12 }}>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: '#0369a1', marginBottom: 12 }}>
                 扩展单词记忆
               </Text>
 
               {/* 关联单词库渲染 */}
               {getExamples(selectedKana.h).map((vocab, index) => (
-                <View key={index} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#f9fafb', padding: 16, borderRadius: 12, marginBottom: 8 }}>
+                <View key={index} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#f0f9ff', padding: 16, borderRadius: 12, marginBottom: 8 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#111827' }}>{vocab.word}</Text>
+                    <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0c4a6e' }}>{vocab.word}</Text>
                     <Text style={{ fontSize: 14, color: '#6b7280', marginTop: 2 }}>{vocab.romaji}</Text>
                   </View>
                   <Text style={{ fontSize: 16, fontWeight: '500', color: '#4b5563' }}>{vocab.translation}</Text>

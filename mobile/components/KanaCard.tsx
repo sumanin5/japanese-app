@@ -69,7 +69,7 @@ export const KanaCard = React.memo(function KanaCard({
               <Animated.Text
                 entering={FAST_IN}
                 exiting={FAST_OUT}
-                style={{ fontSize: kanaSize, fontWeight: "600", color: "#111827" }}
+                style={{ fontSize: kanaSize, fontWeight: "600", color: "#0c4a6e" }}
               >
                 {item.h}
               </Animated.Text>
@@ -78,7 +78,7 @@ export const KanaCard = React.memo(function KanaCard({
               <Animated.Text
                 entering={FAST_IN}
                 exiting={FAST_OUT}
-                style={{ fontSize: kanaSize, fontWeight: "600", color: showHiragana ? "#6b7280" : "#111827" }}
+                style={{ fontSize: kanaSize, fontWeight: "600", color: showHiragana ? "#0ea5e9" : "#0c4a6e" }}
               >
                 {item.k}
               </Animated.Text>
@@ -93,7 +93,7 @@ export const KanaCard = React.memo(function KanaCard({
             style={{
               fontSize: romajiSize,
               fontWeight: "600",
-              color: "#9ca3af",
+              color: "#7dd3fc",
               marginTop: (showHiragana || showKatakana) ? 1 : 0,
             }}
           >

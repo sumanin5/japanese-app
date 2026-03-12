@@ -56,5 +56,6 @@ feat(admin): 重构文章管理界面逻辑
 - **包管理与运行时**：全盘使用 **Bun**。所有依赖安装(`bun install`)、脚本运行(`bun run`)均使用 Bun，禁止混用 npm/yarn/pnpm，以保证极致的执行速度。
 - **前端与移动端 (App)**：使用 **React Native (Expo)**。
   - **样式与布局**：明确使用 **NativeWind** (将其类比为 Tailwind CSS 的 React Native 版本)。它通过编译时提取，既能保持使用 Tailwind 原子化类名的开发爽感，又能输出原生的高性能 StyleSheet 样式。
+  - **UI 组件库**：使用 **React Native Reusables (RNR)**（即 shadcn/ui 的 React Native 移植版，文档地址：https://rnr-docs.vercel.app）。所有通用 UI 组件（Button、Card、Dialog、Switch、Tabs 等）**必须优先使用 RNR 提供的组件**，位于 `components/ui/` 目录。禁止为已有的 RNR 组件重复手写实现。如需新增 RNR 组件，通过官方 CLI 添加：`bunx --bun react-native-reusables@latest add <component>`。
 - **后端与 Agent 编排层**：使用极简框架 **Hono**。
   - **部署与环境**：部署至 **Cloudflare Workers**（Serverless 边缘计算平台）。告别传统云服务器带宽和运维瓶颈，原生、极速地处理大模型 API 的流式输出 (Streaming)。
