@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Text, View, TextInput, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Text, View, TextInput, KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { Button } from '../../components/ui/button';
@@ -61,6 +61,9 @@ export default function TypingScreen() {
 
   // 标记当前题是否曾答错（答错重试后答对不计分）
   const [hasTriedWrong, setHasTriedWrong] = useState(false);
+
+  const { width } = useWindowDimensions();
+  const isSmallScreen = width < 768;
 
   const inputRef = useRef<TextInput>(null);
 
@@ -144,7 +147,7 @@ export default function TypingScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: '#f0f9ff' }}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView
-          scrollEnabled={!(phase === 'playing' && isChartVisible)}
+          scrollEnabled={isSmallScreen || !(phase === 'playing' && isChartVisible)}
           contentContainerStyle={{
             flexGrow: 1,
             padding: phase === 'playing' ? 16 : 24,
@@ -184,10 +187,10 @@ export default function TypingScreen() {
 
           {/* ===== 练习页 ===== */}
           {phase === 'playing' && currentItem && (
-            <View style={{ flex: 1, flexDirection: 'row', gap: 16, justifyContent: 'center', alignItems: 'flex-start' }}>
+            <View style={{ flex: 1, flexDirection: isSmallScreen ? 'column' : 'row', gap: 16, justifyContent: 'center', alignItems: isSmallScreen ? 'stretch' : 'flex-start' }}>
 
-              {/* 主区域，固定宽度 */}
-              <View style={{ width: 480 }}>
+              {/* 主区域，大屏固定宽度，小屏撑满 */}
+              <View style={{ width: isSmallScreen ? '100%' : 480 }}>
                 {/* 顶部状态栏 */}
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                   <Button label="退出" variant="outline" size="sm" onPress={() => setPhase('setup')} />
@@ -305,9 +308,9 @@ export default function TypingScreen() {
                 </Text>
               </View>
 
-              {/* 右侧对照表，固定宽度，紧凑模式 */}
+              {/* 对照表：小屏在下方铺满，大屏在右侧固定宽度 */}
               {isChartVisible && (
-                <View style={{ width: 420, backgroundColor: 'white', padding: 10, borderRadius: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 10, elevation: 2 }}>
+                <View style={{ width: isSmallScreen ? '100%' : 420, backgroundColor: 'white', padding: 10, borderRadius: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 10, elevation: 2 }}>
                   <KanaChart compact />
                 </View>
               )}

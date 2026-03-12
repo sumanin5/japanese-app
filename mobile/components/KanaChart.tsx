@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Text, View, Modal, Pressable } from "react-native";
+import { Text, View, Modal, Pressable, ScrollView } from "react-native";
 import Animated, { ZoomIn, ZoomOut, FadeIn, FadeOut } from "react-native-reanimated";
 import { KANA_DATA, DAKUON_DATA, HANDAKUON_DATA, YOUON_DATA, KanaRow } from "../constants/data";
 import { getExamples } from "../constants/dictionary";
@@ -17,8 +17,15 @@ export function KanaChart({ compact = false }: { compact?: boolean }) {
 
   // 记录当前点击想要查看详情的卡片对象
   const [selectedKana, setSelectedKana] = useState<{ h: string; k: string; r: string } | null>(null);
+  const [containerWidth, setContainerWidth] = useState(0);
 
   const gap = compact ? 2 : 4;
+  // 根据容器实际宽度动态计算格子宽，保证最小可读尺寸；超出时横向滚动兜底
+  const MAX_COLS = 5;
+  const MIN_CELL_WIDTH = compact ? 36 : 55;
+  const cellWidth = containerWidth > 0
+    ? Math.max(MIN_CELL_WIDTH, Math.floor((containerWidth - (MAX_COLS - 1) * gap) / MAX_COLS))
+    : MIN_CELL_WIDTH;
 
   // 根据选项卡获取当前要渲染的表格数据以及标题
   const getChartConfig = (): { data: KanaRow[]; title: string; subtitle: string } => {
@@ -38,37 +45,40 @@ export function KanaChart({ compact = false }: { compact?: boolean }) {
 
   const { data: currentData, title, subtitle } = getChartConfig();
 
-  // 抽取表格渲染逻辑，避免重复
+  // 抽取表格渲染逻辑，避免重复；每格固定宽度以支持横向滚动兜底
   const renderTable = (data: KanaRow[]) => (
-    <View style={{ gap }}>
-      {data.map((row, rowIndex) => (
-        <View
-          key={`row-${chartTab}-${rowIndex}`}
-          style={{ flexDirection: "row", justifyContent: "space-between", gap }}
-        >
-          {row.map((item, colIndex) => {
-            if (!item) {
-              return <View key={`empty-${rowIndex}-${colIndex}`} style={{ flex: 1 }} />;
-            }
-            return (
-              <KanaCard
-                key={`kana-${chartTab}-${rowIndex}-${colIndex}`}
-                item={item}
-                showHiragana={showHiragana}
-                showKatakana={showKatakana}
-                showRomaji={showRomaji}
-                compact={compact}
-                onPress={setSelectedKana}
-              />
-            );
-          })}
-        </View>
-      ))}
-    </View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces={false}>
+      <View style={{ gap }}>
+        {data.map((row, rowIndex) => (
+          <View
+            key={`row-${chartTab}-${rowIndex}`}
+            style={{ flexDirection: "row", gap }}
+          >
+            {row.map((item, colIndex) => {
+              if (!item) {
+                return <View key={`empty-${rowIndex}-${colIndex}`} style={{ width: cellWidth }} />;
+              }
+              return (
+                <View key={`kana-${chartTab}-${rowIndex}-${colIndex}`} style={{ width: cellWidth }}>
+                  <KanaCard
+                    item={item}
+                    showHiragana={showHiragana}
+                    showKatakana={showKatakana}
+                    showRomaji={showRomaji}
+                    compact={compact}
+                    onPress={setSelectedKana}
+                  />
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+    </ScrollView>
   );
 
   return (
-    <View>
+    <View onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}>
       {/* 顶部标题栏：紧凑模式下隐藏标题，只保留开关 */}
       <View style={{ marginBottom: compact ? 6 : 12, alignItems: "center" }}>
         {!compact && (

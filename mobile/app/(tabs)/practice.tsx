@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Text, View, TextInput, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Text, View, TextInput, KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { Button } from '../../components/ui/button';
@@ -46,6 +46,9 @@ export default function PracticeScreen() {
 
   // 标记当前题是否曾答错（答错重试后答对不计分）
   const [hasTriedWrong, setHasTriedWrong] = useState(false);
+
+  const { width } = useWindowDimensions();
+  const isSmallScreen = width < 768;
 
   // 输入框 ref，用于切题后主动重新聚焦
   const inputRef = useRef<TextInput>(null);
@@ -130,7 +133,7 @@ export default function PracticeScreen() {
         style={{ flex: 1 }}
       >
         <ScrollView
-          scrollEnabled={!(phase === 'playing' && isChartVisible)}
+          scrollEnabled={isSmallScreen || !(phase === 'playing' && isChartVisible)}
           contentContainerStyle={{
             flexGrow: 1,
             padding: phase === 'playing' ? 16 : 24,
@@ -169,10 +172,10 @@ export default function PracticeScreen() {
           )}
 
           {phase === 'playing' && questions.length > 0 && (
-            <View style={{ flex: 1, flexDirection: 'row', gap: 16, justifyContent: 'center', alignItems: 'flex-start' }}>
+            <View style={{ flex: 1, flexDirection: isSmallScreen ? 'column' : 'row', gap: 16, justifyContent: 'center', alignItems: isSmallScreen ? 'stretch' : 'flex-start' }}>
 
-              {/* 左侧：答题区，固定宽度，始终居中对齐 */}
-              <View style={{ width: 380 }}>
+              {/* 答题区，大屏固定宽度，小屏撑满 */}
+              <View style={{ width: isSmallScreen ? '100%' : 380 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16, alignItems: 'center' }}>
                   <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#6b7280' }}>
                     进度: {currentIndex + 1} / {questions.length}
@@ -265,9 +268,9 @@ export default function PracticeScreen() {
               </View>
             </View>
 
-            {/* 右侧：对照表，固定宽度，紧凑模式 */}
+            {/* 对照表：小屏在下方铺满，大屏在右侧固定宽度 */}
             {isChartVisible && (
-              <View style={{ width: 420, backgroundColor: 'white', padding: 10, borderRadius: 16, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 10, elevation: 2 }}>
+              <View style={{ width: isSmallScreen ? '100%' : 420, backgroundColor: 'white', padding: 10, borderRadius: 16, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 10, elevation: 2 }}>
                 <KanaChart compact />
               </View>
             )}

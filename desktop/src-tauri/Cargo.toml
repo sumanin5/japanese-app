@@ -1,0 +1,28 @@
+[package]
+name = "kana-dojo"
+version = "0.1.0"
+description = "假名道场 - 日语假名学习应用"
+authors = ["tomy1547"]
+edition = "2021"
+
+[lib]
+name = "kana_dojo_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "kana-dojo"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-shell = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

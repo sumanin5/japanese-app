@@ -1,7 +1,39 @@
 import React from "react";
-import { Pressable } from "react-native";
+import { Pressable, Alert } from "react-native";
 import Animated, { FadeIn, FadeOut, useSharedValue, useAnimatedStyle, withSpring } from "react-native-reanimated";
 import * as Speech from "expo-speech";
+
+// 模块级 TTS 语音检测缓存，只在首次调用时异步检测一次
+let _voiceChecked = false;
+let _hasJapaneseVoice = false;
+let _alertShown = false;
+
+async function speakJapanese(text: string) {
+  Speech.stop();
+  if (!_voiceChecked) {
+    try {
+      const voices = await Speech.getAvailableVoicesAsync();
+      _hasJapaneseVoice = voices.some(v => v.language?.startsWith('ja'));
+    } catch {
+      _hasJapaneseVoice = false;
+    }
+    _voiceChecked = true;
+
+    if (!_hasJapaneseVoice && !_alertShown) {
+      _alertShown = true;
+      Alert.alert(
+        '日语发音不可用',
+        '您的设备未安装日语语音包，无法朗读假名。\n\n请前往：系统设置 → 语言与输入法 → 文字转语音 → Google TTS → 安装日语语音数据。',
+        [{ text: '知道了' }]
+      );
+      return;
+    }
+  }
+
+  if (_hasJapaneseVoice) {
+    Speech.speak(text, { language: 'ja-JP', rate: 0.4, pitch: 1.0, volume: 1.0 });
+  }
+}
 
 // 只保留淡入淡出，移除 LinearTransition（布局测量是性能瓶颈）
 const FAST_IN = FadeIn.duration(150);
@@ -40,8 +72,7 @@ export const KanaCard = React.memo(function KanaCard({
       onPressIn={() => { scale.value = withSpring(0.9, springConfig); }}
       onPressOut={() => { scale.value = withSpring(1, springConfig); }}
       onPress={() => {
-        Speech.stop();
-        Speech.speak(item.h, { language: 'ja-JP', rate: 0.4, pitch: 1.0, volume: 1.0 });
+        speakJapanese(item.h);
         onPress(item);
       }}
     >
