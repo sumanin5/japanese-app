@@ -1,20 +1,28 @@
-# 假名道场 · 桌面端
+# 假名道场
 
-基于 **Tauri v2 + Expo Web** 构建的 Windows 桌面应用。Tauri 作为薄壳包裹 Expo 导出的静态 Web 产物，最终打包为 5–10 MB 的原生安装包。
+日语假名学习应用，覆盖移动端（Android / iOS）、桌面端（Windows / Linux / macOS）与后端 API。
+
+| 子项目 | 技术 | 说明 |
+|--------|------|------|
+| `mobile/` | React Native · Expo | Android / iOS 移动 App |
+| `desktop/` | Tauri v2 · Expo Web | Windows 桌面应用（Tauri 包裹 Expo Web 输出） |
+| `backend-api/` | Hono · Cloudflare Workers | 边缘计算 API |
 
 ---
 
 ## 架构
 
 ```
-mobile/               ← React Native / Expo 源码（共用逻辑）
-  └── dist/           ← expo export 导出的静态 Web 文件（由 Tauri 打包）
+mobile/               ← React Native / Expo 源码（移动端 + Web 共用）
+  └── dist/           ← expo export --platform web 输出，供 Tauri 打包
 
 desktop/
   ├── src-tauri/      ← Rust 后端（窗口管理、系统调用）
   │   ├── tauri.conf.json
   │   └── src/
   └── package.json
+
+backend-api/          ← Hono + Cloudflare Workers API 服务
 
 .github/workflows/
   └── build-desktop.yml  ← GitHub Actions 自动构建 Windows 安装包
@@ -28,9 +36,9 @@ desktop/
 |------|------|------|
 | [Bun](https://bun.sh) | ≥ 1.0 | 包管理 / 运行时 |
 | [Rust](https://rustup.rs) | stable | Tauri 后端编译 |
-| libwebkit2gtk-4.1 | — | **仅 Linux 本地预览需要** |
+| libwebkit2gtk-4.1 | — | **仅 Linux 本地 Tauri 预览需要** |
 
-**安装 Linux 系统依赖（WSL2 / Ubuntu，首次）：**
+**WSL2 / Ubuntu 系统依赖（首次，用于 Tauri 本地预览）：**
 ```bash
 sudo apt update && sudo apt install -y \
   libwebkit2gtk-4.1-dev \
@@ -43,41 +51,68 @@ sudo apt update && sudo apt install -y \
 
 ---
 
-## 日常开发
+## 移动端开发
+
+```bash
+cd mobile
+bun install
+bun run android   # Android（需要 Android Studio + 模拟器或真机）
+bun run ios       # iOS（需要 macOS + Xcode）
+bun run web       # 浏览器调试
+```
+
+打包发布通过 EAS Build 完成：
+```bash
+bunx eas build --platform android   # 构建 Android APK / AAB
+bunx eas build --platform ios       # 构建 iOS IPA
+```
+
+---
+
+## 后端 API 开发
+
+```bash
+cd backend-api
+bun install
+bun run dev       # 本地开发（Wrangler 模拟 Workers 环境）
+bun run deploy    # 部署到 Cloudflare Workers
+```
+
+---
+
+## 桌面端开发
 
 ### 方式一：纯 Web 预览（最快，无需 Tauri）
 
 ```bash
 cd mobile
-bun install          # 首次
+bun install
 bunx expo start --web
 # 浏览器访问 http://localhost:8081
 ```
 
-适合快速调整 UI、验证组件逻辑，页面热更新即时生效。
-
 ### 方式二：Tauri 窗口预览（接近真实桌面效果）
 
-需要先安装上面的 Linux 系统依赖。
+需先安装上方 Linux 系统依赖。
 
 ```bash
 # 终端 1 — 启动 Expo Web Dev Server
 cd mobile && bunx expo start --web
 
-# 终端 2 — 启动 Tauri（连接到上方 devUrl: http://localhost:8081）
+# 终端 2 — 启动 Tauri
 cd desktop && bun run dev
 ```
 
-Tauri 会打开一个原生窗口，内嵌 Expo Web 的热更新页面。
+Tauri 会打开一个原生窗口，内嵌热更新页面。
 
 ---
 
-## 提交代码
+## 提交与部署
 
 正常 `git add + git commit + git push` 即可。
 
-代码推送到 `master` 分支后，`.github/workflows/build-desktop.yml` 会**自动触发**，
-在 GitHub 的 `windows-latest` 机器上构建 Windows 安装包。
+推送到 `master` 分支后，`.github/workflows/build-desktop.yml` 会**自动触发**，
+在 GitHub 的 `windows-latest` 机器上构建 Windows 桌面安装包。
 
 ---
 
