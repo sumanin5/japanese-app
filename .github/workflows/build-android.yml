@@ -1,0 +1,46 @@
+name: 构建 Android 应用 (EAS Build)
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "mobile/**"
+      - "eas.json"
+      - ".github/workflows/build-android.yml"
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: '构建配置'
+        required: true
+        default: 'preview'
+        type: choice
+        options:
+          - preview     # 输出 APK，可直接安装
+          - production  # 输出 AAB，用于 Play Store
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: 安装 mobile 依赖
+        working-directory: mobile
+        run: bun install
+
+      - name: 触发 EAS Build (Android)
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          bunx eas-cli build \
+            --platform android \
+            --profile ${{ github.event.inputs.profile || 'preview' }} \
+            --non-interactive \
+            --no-wait
